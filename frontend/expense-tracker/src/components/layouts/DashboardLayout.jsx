@@ -5,10 +5,12 @@ import SideMenu from "./SideMenu";
 const DashboardLayout = ({ children, activeMenu }) => {
   return (
     <div className="">
-      <Navbar activeMenu={activeMenu} />
+      <div className="print:hidden">
+        <Navbar activeMenu={activeMenu} />
+      </div>
 
       <div className="flex">
-        <div className="max-[1080px]:hidden">
+        <div className="max-[1080px]:hidden print:hidden">
           <SideMenu activeMenu={activeMenu} />
         </div>
 

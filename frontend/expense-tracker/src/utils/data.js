@@ -5,6 +5,7 @@ import {
   LuLandmark,
   LuDatabase,
   LuHistory,
+  LuFileText,
 } from "react-icons/lu";
 
 
@@ -41,6 +42,12 @@ export const SIDE_MENU_DATA = [
   },
   {
     id: "06",
+    label: "Reports",
+    icon: LuFileText,
+    path: "/reports",
+  },
+  {
+    id: "07",
     label: "Data",
     icon: LuDatabase,
     path: "/data",

@@ -38,4 +38,7 @@ export const API_PATHS = {
     GET_ALL_SNAPSHOTS: "/api/v1/networth/get",
     DELETE_SNAPSHOT: (snapshotId) => `/api/v1/networth/${snapshotId}`,
   },
+  REPORTS: {
+    GET_MONTHLY: (month) => `/api/v1/reports/monthly?month=${encodeURIComponent(month)}`,
+  },
 };

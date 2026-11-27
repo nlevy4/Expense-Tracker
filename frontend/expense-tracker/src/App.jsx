@@ -13,6 +13,7 @@ import Expense from "./pages/Dashboard/Expense";
 import Accounts from "./pages/Dashboard/Accounts";
 import Data from "./pages/Dashboard/Data";
 import History from "./pages/Dashboard/History";
+import Reports from "./pages/Dashboard/Reports";
 
 const App = () => {
   return (
@@ -26,6 +27,7 @@ const App = () => {
           <Route path="/accounts" exact element={<Accounts />} />
           <Route path="/data" exact element={<Data />} />
           <Route path="/history" exact element={<History />} />
+          <Route path="/reports" exact element={<Reports />} />
         </Routes>
       </Router>
 
