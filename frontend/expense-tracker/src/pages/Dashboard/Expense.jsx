@@ -103,8 +103,9 @@ const Expense = () => {
     }
   };
 
-  // Handle Split Expense (one credit card statement broken into categories)
-  const handleSplitExpense = async ({ date, accountId, totalAmount, rows }) => {
+  // Handle Split Expense (one credit card statement, saved as a single
+  // expense entry with a category breakdown attached)
+  const handleSplitExpense = async ({ label, date, accountId, totalAmount, rows }) => {
     if (!date) {
       toast.error("Date is required.");
       return;
@@ -135,19 +136,15 @@ const Expense = () => {
     }
 
     try {
-      // Sequential, not Promise.all: each request reads-then-writes the
-      // account's balance history, so concurrent requests would race and
-      // drop updates.
-      for (const row of cleanRows) {
-        await axiosInstance.post(API_PATHS.EXPENSE.ADD_EXPENSE, {
-          category: row.category,
-          amount: row.amount,
-          date,
-          icon: "",
-          note: "Credit card split",
-          accountId: accountId || undefined,
-        });
-      }
+      await axiosInstance.post(API_PATHS.EXPENSE.ADD_EXPENSE, {
+        category: label.trim() || "Credit Card Payment",
+        amount: total,
+        date,
+        icon: "",
+        note: "",
+        accountId: accountId || undefined,
+        splitItems: cleanRows,
+      });
 
       setOpenSplitExpenseModal(false);
       toast.success("Expense split added successfully");
@@ -158,7 +155,6 @@ const Expense = () => {
         error.response?.data?.message || error.message
       );
       toast.error("Something went wrong splitting the expense.");
-      fetchExpenseDetails();
     }
   };
 

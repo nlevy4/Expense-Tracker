@@ -65,6 +65,15 @@ export const prepareExpenseLineChartData = (data = []) => {
 export const prepareExpensePieChartData = (data = []) => {
   const categoryMap = {};
   data.forEach(item => {
+    if (Array.isArray(item.splitItems) && item.splitItems.length > 0) {
+      item.splitItems.forEach((subItem) => {
+        const category = subItem.category || "Uncategorized";
+        if (!categoryMap[category]) categoryMap[category] = 0;
+        categoryMap[category] += Number(subItem.amount);
+      });
+      return;
+    }
+
     if (!categoryMap[item.category]) {
       categoryMap[item.category] = 0;
     }

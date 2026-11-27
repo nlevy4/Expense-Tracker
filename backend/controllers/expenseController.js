@@ -7,10 +7,31 @@ const STORE = "expense";
 // Add Expense
 exports.addExpense = async (req, res) => {
   try {
-    const { icon, category, amount, date, note, accountId } = req.body;
+    const { icon, category, amount, date, note, accountId, splitItems } = req.body;
 
     if (!category || !amount || !date) {
       return res.status(400).json({ message: "All fields are required" });
+    }
+
+    let cleanSplitItems = null;
+    if (Array.isArray(splitItems) && splitItems.length > 0) {
+      cleanSplitItems = splitItems
+        .map((item) => ({
+          category: String(item?.category || "").trim(),
+          amount: Number(item?.amount),
+        }))
+        .filter((item) => item.category && item.amount > 0);
+
+      if (cleanSplitItems.length === 0) {
+        return res.status(400).json({ message: "Split items are required" });
+      }
+
+      const allocated = cleanSplitItems.reduce((sum, item) => sum + item.amount, 0);
+      if (Math.abs(allocated - Number(amount)) >= 0.01) {
+        return res.status(400).json({
+          message: "Split items must add up to the total amount",
+        });
+      }
     }
 
     let accountHistoryEntryId = null;
@@ -35,6 +56,8 @@ exports.addExpense = async (req, res) => {
       note: note || "",
       accountId: accountId || null,
       accountHistoryEntryId,
+      isSplit: !!cleanSplitItems,
+      splitItems: cleanSplitItems,
     });
 
     res.status(200).json(newExpense);
@@ -85,6 +108,9 @@ exports.downloadExpenseExcel = async (req, res) => {
       Amount: item.amount,
       Date: item.date,
       Note: item.note || "",
+      Breakdown: Array.isArray(item.splitItems)
+        ? item.splitItems.map((s) => `${s.category}: $${s.amount}`).join("; ")
+        : "",
     }));
 
     const wb = xlsx.utils.book_new();

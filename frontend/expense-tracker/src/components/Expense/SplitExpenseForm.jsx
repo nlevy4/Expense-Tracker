@@ -5,6 +5,7 @@ import Input from "../Inputs/Input";
 const emptyRow = () => ({ category: "", amount: "" });
 
 const SplitExpenseForm = ({ onAddSplitExpense, accounts = [] }) => {
+  const [label, setLabel] = useState("Credit Card Payment");
   const [date, setDate] = useState("");
   const [accountId, setAccountId] = useState("");
   const [totalAmount, setTotalAmount] = useState("");
@@ -31,8 +32,17 @@ const SplitExpenseForm = ({ onAddSplitExpense, accounts = [] }) => {
     <div>
       <p className="text-xs text-gray-400 -mt-1 mb-2">
         Enter your credit card statement total, then break it into the
-        categories it covers.
+        categories it covers. It's saved as one expense entry with that
+        breakdown attached.
       </p>
+
+      <Input
+        value={label}
+        onChange={({ target }) => setLabel(target.value)}
+        label="Statement Label"
+        placeholder="Credit Card Payment"
+        type="text"
+      />
 
       <Input
         value={totalAmount}
@@ -138,7 +148,7 @@ const SplitExpenseForm = ({ onAddSplitExpense, accounts = [] }) => {
           type="button"
           className="add-btn add-btn-fill"
           onClick={() =>
-            onAddSplitExpense({ date, accountId, totalAmount, rows })
+            onAddSplitExpense({ label, date, accountId, totalAmount, rows })
           }
         >
           Split Expense
